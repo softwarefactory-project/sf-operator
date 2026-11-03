@@ -596,6 +596,9 @@ func (r *SFController) DeployNodepoolLauncher(statsdExporterVolume apiv1.Volume,
 		volumes = append(volumes, base.MkVolumeCM("nodepool-launcher-corporate-ca-certs", r.GetCorporateCACerts()))
 	}
 
+	// Check if aws.config exists in the providers secrets
+	_, awsConfigExists := providersSecrets.Data["aws.config"]
+
 	volumeMounts := append(initialVolumeMounts, []apiv1.VolumeMount{
 		{
 			Name:      "zookeeper-client-tls",
@@ -702,7 +705,7 @@ func (r *SFController) DeployNodepoolLauncher(statsdExporterVolume apiv1.Volume,
 	if hasProviderSecret(initialVolumeMounts) {
 		// Append zuul-capacity sidecar
 		nl.Spec.Template.Spec.Containers = append(nl.Spec.Template.Spec.Containers,
-			MkZuulCapacityContainer(r.IsOpenShift, corporateCMExists),
+			MkZuulCapacityContainer(r.IsOpenShift, corporateCMExists, awsConfigExists),
 		)
 		// Setup zuul-capacity service
 		zcSrv := base.MkService("zuul-capacity", r.Ns, "nodepool-launcher", []int32{9100}, "zuul-capacity", r.cr.Spec.ExtraLabels)

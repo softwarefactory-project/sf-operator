@@ -11,6 +11,7 @@ import (
 func MkZuulCapacityContainer(
 	openshiftUser bool,
 	corporateCMExists bool,
+	awsConfigExists bool,
 ) apiv1.Container {
 	container := base.MkContainer("zuul-capacity", base.ZuulCapacityImage(), openshiftUser)
 	container.Args = []string{"--port", "9100"}
@@ -48,6 +49,21 @@ func MkZuulCapacityContainer(
 				Name:      "nodepool-ca",
 				MountPath: TrustedCAExtractedMountPath,
 			})
+	}
+
+	// Mount the aws.config profile (e.g. a "prekv" profile) so zuul-capacity can
+	// also report nodepool aws driver providers. Not all deployments configure
+	// one, and subPath-mounting a missing Secret key fails the pod, hence the check.
+	if awsConfigExists {
+		container.VolumeMounts = append(
+			container.VolumeMounts,
+			apiv1.VolumeMount{
+				Name:      "nodepool-providers-secrets",
+				SubPath:   "aws.config",
+				MountPath: "/.aws/config",
+				ReadOnly:  true,
+			})
+		container.Env = append(container.Env, base.MkEnvVar("AWS_CONFIG_FILE", "/.aws/config"))
 	}
 
 	return container
