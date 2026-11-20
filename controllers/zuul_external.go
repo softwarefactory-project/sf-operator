@@ -70,6 +70,15 @@ func (r *SFController) copySecrets(eCR sfv1.SoftwareFactory, controlEnv *SFKubeC
 		}
 	}
 
+	{
+		var sec apiv1.Secret
+		if controlEnv.GetOrDie("fluent-bit-config-secrets", &sec) {
+			sec.SetNamespace(r.Ns)
+			sec.SetResourceVersion("")
+			r.EnsureSecret(&sec)
+		}
+	}
+
 	return nil
 }
 
