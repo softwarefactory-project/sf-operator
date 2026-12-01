@@ -44,8 +44,8 @@ images:
       source: https://softwarefactory-project.io/cgit/containers/tree/images-sf/master/containers/rendered/sshd.container?id=5b1275d748070404e19e3448f75a0af6ae828ec3
     - name: purgelogs
       container: quay.io/software-factory/purgelogs
-      version: 0.2.4-20261026-1
-      source: https://softwarefactory-project.io/cgit/containers/tree/images-sf/master/containers/rendered/purgelogs.container?id=5b1275d748070404e19e3448f75a0af6ae828ec3
+      version: 0.3.0-20261026-1
+      source: https://softwarefactory-project.io/cgit/containers/tree/images-sf/master/containers/rendered/purgelogs.container?id=642aa2b1123810cd4a5613f2ce801c96c304677f
     - name: mariadb
       container: quay.io/software-factory/mariadb
       version: 11.4-ubi9-1
