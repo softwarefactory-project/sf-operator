@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - LogJuicer now query the services directly without going through the external route.
+- The full nodepool-providers-secret is now mounted in ~nodepool/.config/openstack
 
 ### Deprecated
 ### Removed
