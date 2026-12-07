@@ -4,24 +4,24 @@
 images:
     - name: zuul-scheduler
       container: quay.io/software-factory/zuul-scheduler
-      version: 14.3.0-20261026-12
-      source: https://softwarefactory-project.io/cgit/containers/tree/images-sf/master/containers/rendered/zuul-scheduler.container?id=b75258e59d8427dd9f651141c3f5c26d0ffa13dc
+      version: 14.3.0-20261026-13
+      source: https://softwarefactory-project.io/cgit/containers/tree/images-sf/master/containers/rendered/zuul-scheduler.container?id=b02e3dd12c1ecddcee7a6aeaadac3a0a1de71723
     - name: zuul-launcher
       container: quay.io/software-factory/zuul-launcher
-      version: 14.3.0-20261026-12
-      source: https://softwarefactory-project.io/cgit/containers/tree/images-sf/master/containers/rendered/zuul-launcher.container?id=b75258e59d8427dd9f651141c3f5c26d0ffa13dc
+      version: 14.3.0-20261026-13
+      source: https://softwarefactory-project.io/cgit/containers/tree/images-sf/master/containers/rendered/zuul-launcher.container?id=b02e3dd12c1ecddcee7a6aeaadac3a0a1de71723
     - name: zuul-executor
       container: quay.io/software-factory/zuul-executor
-      version: 14.3.0-20261026-12
-      source: https://softwarefactory-project.io/cgit/containers/tree/images-sf/master/containers/rendered/zuul-executor.container?id=b75258e59d8427dd9f651141c3f5c26d0ffa13dc
+      version: 14.3.0-20261026-13
+      source: https://softwarefactory-project.io/cgit/containers/tree/images-sf/master/containers/rendered/zuul-executor.container?id=b02e3dd12c1ecddcee7a6aeaadac3a0a1de71723
     - name: zuul-merger
       container: quay.io/software-factory/zuul-merger
-      version: 14.3.0-20261026-12
-      source: https://softwarefactory-project.io/cgit/containers/tree/images-sf/master/containers/rendered/zuul-merger.container?id=b75258e59d8427dd9f651141c3f5c26d0ffa13dc
+      version: 14.3.0-20261026-13
+      source: https://softwarefactory-project.io/cgit/containers/tree/images-sf/master/containers/rendered/zuul-merger.container?id=b02e3dd12c1ecddcee7a6aeaadac3a0a1de71723
     - name: zuul-web
       container: quay.io/software-factory/zuul-web
-      version: 14.3.0-20261026-12
-      source: https://softwarefactory-project.io/cgit/containers/tree/images-sf/master/containers/rendered/zuul-web.container?id=b75258e59d8427dd9f651141c3f5c26d0ffa13dc
+      version: 14.3.0-20261026-13
+      source: https://softwarefactory-project.io/cgit/containers/tree/images-sf/master/containers/rendered/zuul-web.container?id=b02e3dd12c1ecddcee7a6aeaadac3a0a1de71723
     - name: nodepool-launcher
       container: quay.io/software-factory/nodepool-launcher
       version: 11.0.0-20261026-11
