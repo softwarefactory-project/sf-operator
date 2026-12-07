@@ -238,7 +238,7 @@ func (r *SFController) setProviderSecretsVolumeMounts() ([]apiv1.VolumeMount, ap
 		if data, ok := nodepoolProvidersSecrets.Data["clouds.yaml"]; ok && len(data) > 0 {
 			volumeMount = append(volumeMount, apiv1.VolumeMount{
 				Name:      "nodepool-providers-secrets",
-				MountPath: "/var/lib/nodepool/.config/openstack/clouds.yaml",
+				MountPath: "/var/lib/nodepool/.config/openstack/",
 				ReadOnly:  true,
 			})
 		}
