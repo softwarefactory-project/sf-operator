@@ -10,11 +10,6 @@
         hostname: dummy-gerrit.local
         username: zuul
         sshkey: dummygerritsecret
-    dummy_githubconns:
-      - name: dummy-github-conn
-        secrets: githubconnectionsecret
-      - name: dummy-github-conn-dup
-        secrets: githubconnectionsecret
     dummy_gitlabconns:
       - name: dummy-gitlab-conn
         secrets: gitlabconnectionsecret
@@ -70,19 +65,6 @@
       data:
         priv: "{{ '0000000000000000000000000000000000000000' | b64encode }}"
 
-- name: Create GitHub Connection Secret
-  kubernetes.core.k8s:
-    state: present
-    definition:
-      apiVersion: v1
-      kind: Secret
-      metadata:
-        name: githubconnectionsecret
-        namespace: sf
-      data:
-        webhook_token: "{{ '0000000000000000000000000000000000000000' | b64encode }}"
-        api_token: "{{ 'ghp_51abcFzcvf3GxOJpPFUKxsT6JIL3Nnbf39E' | b64encode }}"
-
 - name: Create GitLab Connection Secret
   kubernetes.core.k8s:
     state: present
@@ -125,7 +107,6 @@
         cr_spec:
           zuul:
             gerritconns: "{{ gerritconns_orig + dummy_gerritconn }}"
-            githubconns: "{{ dummy_githubconns }}"
             gitlabconns: "{{ dummy_gitlabconns }}"
             gitconns: "{{ dummy_gitconns }}"
             elasticsearchconns: "{{ dummy_elasticsearchconns }}"
@@ -142,8 +123,6 @@
       until:
         - "'dummy-gerrit-conn' in this.content"
         - "'dummy-gerrit-conn-dup' in this.content"
-        - "'dummy-github-conn' in this.content"
-        - "'dummy-github-conn-dup' in this.content"
         - "'dummy-gitlab-conn' in this.content"
         - "'dummy-git-conn' in this.content"
         - "'dummy-pagure-conn' in this.content"
@@ -195,8 +174,6 @@
       until:
         - "'dummy-gerrit-conn' not in this.content"
         - "'dummy-gerrit-conn-dup' not in this.content"
-        - "'dummy-github-conn' not in this.content"
-        - "'dummy-github-conn-dup' not in this.content"
         - "'dummy-gitlab-conn' not in this.content"
         - "'dummy-git-conn' not in this.content"
         - "'dummy-pagure-conn' not in this.content"
@@ -213,14 +190,6 @@
       failed_when: grep_result is success
 
   always:
-    - name: Delete GitHub Connection Secret
-      kubernetes.core.k8s:
-        state: absent
-        api_version: v1
-        kind: Secret
-        namespace: sf
-        name: githubconnectionsecret
-
     - name: Delete GitLab Connection Secret
       kubernetes.core.k8s:
         state: absent

@@ -3,11 +3,13 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import configparser
+import hashlib
 import sys
 import json
 
 from zuul.lib.keystorage import KeyStorage
 from zuul.lib import encryption
+from zuul.model import KeystorePasswordManager
 from zuul.zk import ZooKeeperClient
 
 try:
@@ -39,15 +41,24 @@ def encrypt_keys(keys):
 # Connect to ZooKeeper
 config = configparser.ConfigParser()
 config.read("/etc/zuul/zuul.conf")
+# The import path validates keys with the password manager too.  Keep both
+# passwords available, but switch its active password only after exporting
+# keys encrypted with the old password.
+config["keystore"]["password"] = "\n".join(
+    [old_password.decode("utf-8"), new_password.decode("utf-8")]
+)
 zk_client = ZooKeeperClient.fromConfig(config)
 zk_client.connect()
 
 # Read the keys
-ks = KeyStorage(zk_client, "unused")
+kpm = KeystorePasswordManager(config)
+kpm.setPassword({hashlib.sha256(old_password).hexdigest()})
+ks = KeyStorage(zk_client, kpm)
 old_keys = ks.exportKeys()
 with open("/var/lib/zuul/keys-backup.json", "w") as f:
     json.dump(old_keys, f)
 
 # Write the new keys
 new_keys = dict(keys=encrypt_keys(old_keys["keys"]))
+kpm.setPassword({hashlib.sha256(new_password).hexdigest()})
 ks.importKeys(new_keys, True)

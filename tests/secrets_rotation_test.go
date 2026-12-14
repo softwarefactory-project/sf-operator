@@ -85,7 +85,7 @@ var _ = Describe("Secret Rotations", Ordered, func() {
 		Ω(clientKey).Should(Equal(newKey))
 
 		By("Connecting with kazoo")
-		kazoo := readZuulCommandArgs([]string{"python3", "-c", "import os, kazoo.client; os.chdir('/tls/client'); hosts=list(filter(lambda l: l.startswith('hosts'), open('/etc/zuul/zuul.conf').readlines()))[0].split('=')[1].strip(); client = kazoo.client.KazooClient(hosts, use_ssl=True, keyfile='tls.key', certfile='tls.crt', ca='ca.crt'); client.start(); print(client.get_children('/keystorage2'))"})
-		Ω(kazoo).Should(ContainSubstring("'tenant'"))
+		kazoo := readZuulCommandArgs([]string{"python3", "-c", "import os, kazoo.client; os.chdir('/tls/client'); hosts=list(filter(lambda l: l.startswith('hosts'), open('/etc/zuul/zuul.conf').readlines()))[0].split('=')[1].strip(); client = kazoo.client.KazooClient(hosts, use_ssl=True, keyfile='tls.key', certfile='tls.crt', ca='ca.crt'); client.start(); print(client.get_children('/keystorage3'))"})
+		Ω(kazoo).Should(ContainSubstring("'connection'"))
 	})
 })

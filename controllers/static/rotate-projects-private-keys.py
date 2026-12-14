@@ -11,6 +11,7 @@ import base64
 import textwrap
 import zuul.lib.yamlutil as yaml
 from zuul.lib import encryption
+from zuul.model import KeystorePasswordManager
 from pathlib import Path
 
 
@@ -325,8 +326,10 @@ def main():
     to_be_rotated = []
 
     print("[+] Collecting keys from ZooKeeper")
-    password = config["keystore"]["password"].encode("utf-8")
-    for path, obj in KeyStorage(zk_client, "unused").exportKeys()["keys"].items():
+    kpm = KeystorePasswordManager(config)
+    kpm.setPassword(set(kpm.password_hashes))
+    password = kpm.password_bytes
+    for path, obj in KeyStorage(zk_client, kpm).exportKeys()["keys"].items():
         if "keys" not in obj:
             print(f"[E] {path}: unknown object, expected keys attribute: {obj}")
             continue
@@ -338,7 +341,23 @@ def main():
 
         if path.endswith("/secrets"):
             match path.split("/"):
+                case [
+                    "",
+                    "keystorage3",
+                    "connection",
+                    encoded_conn,
+                    "project",
+                    encoded_name,
+                    "secrets",
+                ]:
+                    conn = urllib.parse.unquote_plus(encoded_conn)
+                    project = urllib.parse.unquote_plus(encoded_name)
+                    private_key, _ = encryption.deserialize_rsa_keypair(
+                        obj["keys"][0]["private_key"].encode("utf-8"), password
+                    )
+                    to_be_rotated.append((path, conn, project, private_key))
                 case ["", "keystorage", conn, _, encoded_name, "secrets"]:
+                    # Keep compatibility with the legacy keystorage path.
                     project = urllib.parse.unquote_plus(encoded_name)
                     private_key, _ = encryption.deserialize_rsa_keypair(
                         obj["keys"][0]["private_key"].encode("utf-8"), password

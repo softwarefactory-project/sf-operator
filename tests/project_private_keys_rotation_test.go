@@ -126,7 +126,7 @@ var _ = Describe("Project Private Keys Rotation", Ordered, func() {
 		By("Writing secrets.yaml into zuul-scheduler pod for decryption")
 		Ω(sfctx.PodExecIn("zuul-scheduler-0", "zuul-scheduler", []string{"bash", "-c", "cat > /tmp/secrets.yaml"}, bytes.NewReader(secretsContentAfter))).Should(BeNil())
 
-		By("Loading project keys state (writes demo-project key to /tmp/demo-project.key)")
+		By("Loading the current project secrets key info")
 		getProjectKeysState()
 
 		By("Decrypting with Zuul library")
@@ -157,7 +157,6 @@ func replacePlaceholdersInSecretYaml(encryptedOut string) string {
 }
 
 // getProjectKeysState returns a string representation of project keys in ZK (path, created, private_key_fingerprint) for comparison.
-// It also writes the demo-project private key (unencrypted PEM) to /tmp/demo-project.key when found, for use by decrypt_secret.py.
 // Empty string if there are no project keys or the script cannot run.
 func getProjectKeysState() string {
 	script := `python3 << 'PYEOF'
@@ -165,42 +164,52 @@ import configparser
 import hashlib
 from zuul.zk import ZooKeeperClient
 from zuul.lib.keystorage import KeyStorage
-from zuul.lib import encryption
+from zuul.model import KeystorePasswordManager
 
 config = configparser.ConfigParser()
 config.read("/etc/zuul/zuul.conf")
-password = config["keystore"]["password"].encode("utf-8")
+kpm = KeystorePasswordManager(config)
+kpm.setPassword(set(kpm.password_hashes))
 zk_client = ZooKeeperClient.fromConfig(config)
 zk_client.connect()
 lines = []
-for path, obj in KeyStorage(zk_client, "unused").exportKeys().get("keys", {}).items():
+for path, obj in KeyStorage(zk_client, kpm).exportKeys().get("keys", {}).items():
     if path.endswith("/secrets") and "keys" in obj and len(obj.get("keys", [])) == 1:
         created = obj["keys"][0]["created"]
         priv_pem = obj["keys"][0]["private_key"]
         fingerprint = hashlib.sha256(priv_pem.encode()).hexdigest()[:16]
         lines.append(f"{path} {created} {fingerprint}")
-        if "demo-project" in path:
-            priv, _ = encryption.deserialize_rsa_keypair(priv_pem.encode("utf-8"), password)
-            pem = encryption.serialize_rsa_private_key(priv, None)
-            with open("/tmp/demo-project.key", "wb") as f:
-                f.write(pem)
 print("\n".join(sorted(lines)))
 PYEOF
 `
 	return readZuulCommandArgs([]string{"bash", "-c", script})
 }
 
-// runZuulDecryptSecretInPod decrypts secrets using Zuul's library (zuul.configloader, zuul.model.Secret.decrypt)
-// with /tmp/demo-project.key and /tmp/secrets.yaml. Requires the key and secrets file to be written first.
+// runZuulDecryptSecretInPod decrypts secrets using Zuul's library
+// (zuul.configloader and zuul.model.Secret.decrypt) with the current
+// project's key info and /tmp/secrets.yaml.
 // Returns the decrypted secret value (for our single secret with one field, the plaintext "test").
 func runZuulDecryptSecretInPod() string {
 	script := `python3 << 'PYEOF'
-from zuul.lib import encryption
+import configparser
 import zuul.configloader
 import zuul.model
+from zuul.zk import ZooKeeperClient
+from zuul.lib.keystorage import KeyStorage
+from zuul.model import KeystorePasswordManager
 
-with open("/tmp/demo-project.key", "rb") as f:
-    private_secrets_key, _ = encryption.deserialize_rsa_keypair(f.read())
+config = configparser.ConfigParser()
+config.read("/etc/zuul/zuul.conf")
+kpm = KeystorePasswordManager(config)
+kpm.setPassword(set(kpm.password_hashes))
+zk_client = ZooKeeperClient.fromConfig(config)
+zk_client.connect()
+keystore = KeyStorage(zk_client, kpm)
+key_info = keystore.keystorage3.getProjectSecretsKeyInfo(
+    "gerrit", "demo-project", create=False)
+if key_info is None:
+    raise RuntimeError("No secrets key found for gerrit/demo-project")
+
 with open("/tmp/secrets.yaml") as f:
     yaml_content = f.read()
 
@@ -211,7 +220,7 @@ for element in data:
     if "secret" not in element:
         continue
     secret = parser.fromYaml(element["secret"])
-    decrypted = secret.decrypt(private_secrets_key).secret_data
+    decrypted = secret.decrypt(key_info).secret_data
     if isinstance(decrypted, dict) and "password" in decrypted:
         print(decrypted["password"], end="")
     elif isinstance(decrypted, str):
