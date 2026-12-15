@@ -37,6 +37,7 @@ type SFController struct {
 	configBaseURL string
 	needOpendev   bool
 	logserverKeys string
+	remoteNoWait  bool
 }
 
 func (r *SFController) GetCorporateCACerts() string {
@@ -462,6 +463,7 @@ func MkSFController(r SFKubeContext, cr sfv1.SoftwareFactory) SFController {
 		configBaseURL: resolveConfigBaseURL(cr),
 		needOpendev:   !slices.Contains(conns, "opendev.org"),
 		logserverKeys: "unknown",
+		remoteNoWait:  false,
 	}
 }
 

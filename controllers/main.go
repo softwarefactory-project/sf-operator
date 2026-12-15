@@ -37,7 +37,7 @@ func ReadSFYAML(fp string) (sfv1.SoftwareFactory, error) {
 	return sf, nil
 }
 
-func Standalone(cliNS string, kubeContext string, dryRun bool, crPath string, remotePath string) error {
+func Standalone(cliNS string, kubeContext string, dryRun bool, crPath string, remotePath string, remoteNoWait bool) error {
 	var copyFrom string
 	if remotePath != "" {
 		// When deploying a remote executor, we need to copy some configuration from
@@ -74,6 +74,7 @@ func Standalone(cliNS string, kubeContext string, dryRun bool, crPath string, re
 		}
 		env.EnsureStandaloneOwner(sf.Spec)
 		r := MkSFController(env, sf)
+		r.remoteNoWait = remoteNoWait
 		if err := r.setupRemoteExecutorConfig(copyFrom, sf); err != nil {
 			ctrl.Log.Error(err, "unable to setup remote executor config")
 			os.Exit(1)

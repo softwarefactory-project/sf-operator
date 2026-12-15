@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 - sf.spec.corporate-ca: add support for custom CA config map name.
 - Backport of AWS nested-virtualization to nodepool from zuul-launcher
 - fluent-bit-config-secrets are automatically copied from the control plane to remote executors.
+- New --remote-no-wait option to skip waiting for remote executor restart.
 
 ### Changed
 

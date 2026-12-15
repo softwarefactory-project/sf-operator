@@ -7,6 +7,7 @@ import (
 	"bytes"
 	_ "embed"
 	"fmt"
+	"os"
 	"regexp"
 	"sort"
 	"strconv"
@@ -801,6 +802,11 @@ func (r *SFController) EnsureZuulExecutor(cfg *ini.File) bool {
 
 	current, changed := r.ensureStatefulset(ze, nil)
 	if changed {
+		if r.remoteNoWait {
+			logging.LogI("Standalone executor is updated, skipping wait")
+			r.reconcileExpandPVCs("zuul-executor", r.cr.Spec.Zuul.Executor.Storage)
+			os.Exit(0)
+		}
 		return false
 	}
 

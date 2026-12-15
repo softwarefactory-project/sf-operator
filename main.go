@@ -27,6 +27,7 @@ func deployCmd(kmd *cobra.Command, args []string) {
 	kubeContext, _ := kmd.Flags().GetString("kube-context")
 
 	remotePath, _ := kmd.Flags().GetString("remote")
+	remoteNoWait, _ := kmd.Flags().GetBool("remote-no-wait")
 
 	crPath := args[0]
 
@@ -35,7 +36,7 @@ func deployCmd(kmd *cobra.Command, args []string) {
 		fmt.Printf("usage: deploy <path-to-cr>\n")
 		os.Exit(1)
 	}
-	if err := controllers.Standalone(ns, kubeContext, dryRun, crPath, remotePath); err != nil {
+	if err := controllers.Standalone(ns, kubeContext, dryRun, crPath, remotePath, remoteNoWait); err != nil {
 		fmt.Printf("Deployment failed: %s\n", err)
 		os.Exit(1)
 	}
